@@ -1,10 +1,8 @@
 package models;
 
+import database.Banco;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-
-import database.Banco;
-import models.Pessoa;
 
 public class Cliente extends Pessoa {
     private String tipoCliente;
@@ -77,11 +75,6 @@ public class Cliente extends Pessoa {
     @Override
     public String getNome() {
         return super.getNome();
-    }
-
-    @Override
-    public String getTelefone() {
-        return super.getTelefone();
     }
 
     @Override
