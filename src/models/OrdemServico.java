@@ -1,6 +1,8 @@
 package models;
 
 import database.Banco;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Date;
 
 public class OrdemServico {
@@ -39,6 +41,22 @@ public class OrdemServico {
         String query = String.format("INSERT INTO servicos (titulo, status, valor, nome_cliente, cpf, placa, data) VALUES ('%s', '%s', '%s', '%s', '%s', '%s', 'CURRENT_TIMESTAMP')", 
         titulo, status, valor, nomecliente, cpf, placa);
         return db.queryUpdate(query) > 0;
+    }
+
+    public static void listarOrdens(Banco db) throws SQLException {
+        ResultSet rs = db.querySearch("SELECT * FROM servicos");
+        if (rs == null) {
+            return;
+        }
+        while (rs.next()) {
+            System.out.println(rs.getInt("id") + " | " 
+            + rs.getString("titulo") + " | " 
+            + rs.getString("status") + " | " 
+            + rs.getDouble("valor") + " | " 
+            + rs.getString("nome_cliente") + " | " 
+            + rs.getString("cpf") + " | " 
+            + rs.getString("placa"));
+        }
     }
 
     public void abrirOrdem() {

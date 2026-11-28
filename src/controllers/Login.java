@@ -1,9 +1,5 @@
 package controllers;
-
 import database.Banco;
-import java.sql.SQLException;
-import controllers.Validacoes;
-import controllers.MenuOpcoes;
 
 public class Login {
 

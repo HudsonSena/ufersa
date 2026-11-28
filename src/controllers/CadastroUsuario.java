@@ -26,8 +26,9 @@ public class CadastroUsuario {
                     System.err.println("Erro ao cadastrar usuário.");
                 }
             } else {
-                System.err.println("Erro: Este e-mail já está cadastrado no sistema. Por favor, tente outro email.");
+                System.err.println("Erro: Este e-mail já está cadastrado no sistema. Por favor, tente outro email. Qualquer tecla para sair");
                 op = Validacoes.lerOpcaoTexto();
+                return;
             }
         } 
     }        

@@ -1,9 +1,7 @@
 package database;
 
-public class criarBanco {
-    public static void main(String[] args) {
-        Banco db = new Banco();
-
+public class CriarBanco {
+    public static void criar(Banco db) {
         db.queryUpdate("CREATE TABLE IF NOT EXISTS usuarios ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "nome TEXT NOT NULL, "

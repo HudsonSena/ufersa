@@ -1,5 +1,8 @@
 package models;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 import database.Banco;
 import models.Pessoa;
 
@@ -22,22 +25,39 @@ public class Cliente extends Pessoa {
         String query = String.format("INSERT INTO clientes (nome, endereco, telefone, email, cpf, tipo_cliente) VALUES ('%s', '%s', '%s', '%s', '%s', '%s')", getNome(), getEndereco(), getTelefone(), getEmail(), getCpf(), tipoCliente);
         return db.queryUpdate(query) > 0;
     }
-
-    public void atualizarTipoCliente(String tipoCliente) {
-        this.tipoCliente = tipoCliente;
+    
+    public boolean atualizarCliente(Banco db) {
+        String query = String.format("UPDATE clientes SET nome = '%s', endereco = '%s', telefone = '%s', email = '%s', cpf = '%s', tipo_cliente = '%s' WHERE id = %d", getNome(), getEndereco(), getTelefone(), getEmail(), getCpf(), tipoCliente, id);
+        return db.queryUpdate(query) > 0;
     }
 
-    public void atualizarServicosConsumidos(int servicosConsumidos) {
-        this.servicosConsumidos = servicosConsumidos;
+    public static Cliente buscarPorId(Banco db, int id) throws SQLException {
+        ResultSet rs = db.querySearch(String.format("SELECT * FROM clientes WHERE id = %d", id));
+        if (rs != null && rs.next()) {
+            return new Cliente(rs.getInt("id"), rs.getString("nome"), rs.getString("endereco"), rs.getString("telefone"), rs.getString("email"), rs.getString("cpf"), rs.getString("tipo_cliente"));
+        }
+        return null;
     }
 
-    public void consultarOrdens() {
-        System.out.println("Serviços Consumidos: " + servicosConsumidos);
+    public static boolean removerCliente(Banco db, int id) {
+        String query = String.format("DELETE FROM clientes WHERE id = %d", id);
+        return db.queryUpdate(query) > 0;
     }
 
-    public void atualizarDados(String nome, String endereco, String telefone, String email, String cpf, String tipoCliente) {
-        super.atualizarDados(nome, endereco, telefone, email, cpf);
-        this.tipoCliente = tipoCliente;
+    public static void listarClientes(Banco db) throws SQLException {
+        ResultSet rs = db.querySearch("SELECT * FROM clientes");
+        if (rs == null) {
+            return;
+        }
+        while (rs.next()) {
+            System.out.println(rs.getInt("id") + " | " 
+            + rs.getString("nome") + " | " 
+            + rs.getString("endereco") + " | " 
+            + rs.getDouble("telefone") + " | " 
+            + rs.getString("email") + " | " 
+            + rs.getString("cpf") + " | " 
+            + rs.getString("tipo_cliente"));
+        }
     }
 
     public String getTipoCliente() {

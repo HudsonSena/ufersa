@@ -10,6 +10,7 @@ import models.Cliente;
 public class Banco {
 
     private Connection db = null;
+    private Statement statement = null;
     // Removido o 'private Statement statement = null;' global para evitar que fique preso!
 
     public Banco() {
@@ -34,6 +35,16 @@ public class Banco {
             }
         } catch (SQLException e) {
             System.out.println("Erro ao desconectar: " + e.getMessage());
+        }
+    }
+
+    public ResultSet querySearch(String query) {
+        try {
+            java.sql.Statement stmtLocal = db.createStatement();
+            return stmtLocal.executeQuery(query);
+        } catch (SQLException e) {
+            System.out.println("Erro no banco: " + e.getMessage());
+            return null;
         }
     }
 

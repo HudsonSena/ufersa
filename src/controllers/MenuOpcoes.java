@@ -1,53 +1,52 @@
 package controllers;
 
+import database.Banco;
+import java.sql.SQLException;
 import java.util.Scanner;
+import models.OrdemServico;
+import models.Veiculo;
 
 public class MenuOpcoes {
     static Scanner entrada = new Scanner(System.in);
     public static void main(String[] args) {
-        int op = -1;        
+        int op = -1;
+        Banco db = new Banco();
         
         while (op != 0) {
             System.out.println("Escolha uma opção:");
-            System.out.println("1 - Ordem de serviço");
+            System.out.println("1 - Criar ordem de serviço");
             System.out.println("2 - Listar ordens de serviço");
-            System.out.println("3 - Cadastrar cliente");
-            System.out.println("4 - Listar clientes");
-            System.out.println("5 - Atualizar cliente");          
-            System.out.println("0 - Sair");
+            System.out.println("3 - Listar veículos");
+            System.out.println("4 - Menu Clientes");         
+            System.out.println("0 - Votlar");
             System.out.print("Digite a opção desejada: ");     
             try {
                 op = Validacoes.lerNumero();
-                switch (op) {
-                    case 1: 
-                        System.out.println("Opção 1 selecionada: Cadastrar Ordem de Serviço e veículo");
+                if (op == 1) {
+                    System.out.println("====================");
                         CadastroOrdem.main(null);
-                        
-                        break;
-                    case 2:
-                        System.out.println("Opção 2 selecionada: Listar orden de serviço");
-                        break;
-                    case 3:
-                        System.out.println("Opção 3 selecionada: Cadastrar cliente");
-                        // Aqui você pode adicionar a lógica para atualizar um cliente
-                        CadastroCliente.main(null);
-                        break;
-                    case 4:
-                        System.out.println("Opção 4 selecionada: Listar clientes");
-                        // Aqui você pode adicionar a lógica para consultar ordens de serviço
-                        break;
-                    case 5:
-                        System.err.println("Opção 5 selecionada: Consultar ordens de serviço");
-                        break;
-                    case 0:
-                        System.out.println("Voltando para o login.");
-                        break;
-
-                    default:
-                        System.out.println("Opção inválida. Por favor, escolha uma opção válida.");
-                    }
+                        System.out.println("====================");                    
+                } else if (op == 2) {
+                    System.out.println("====================");
+                    System.out.println("Ordens de serviço");
+                    OrdemServico.listarOrdens(db);
+                    System.out.println("====================");
+                } else if (op == 3) {
+                    System.out.println("=== Veículos ===");
+                    Veiculo.listarVeiculos(db);    
+                    System.out.println("====================");              
+                } else if (op == 4) {
+                    ClienteMenu.main(null);                    
+                } else if (op == 0) {
+                    System.out.println("Voltando para o login.");
+                    break;
+                } else if (op != 0) {
+                    System.out.println("Opção inválida. Por favor, escolha uma opção válida.");
+                }
             } catch (NumberFormatException e) {
                 System.err.println("Digite um número válido");
+            } catch (SQLException e) {
+                System.err.println("Erro no banco: " + e.getMessage());
             }
         }
 
