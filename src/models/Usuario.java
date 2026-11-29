@@ -24,13 +24,13 @@ public class Usuario {
     }
 
     public boolean cadastrarUsuario(Banco db) {
-        String query = String.format("INSERT INTO usuarios (nome, username, email, password) VALUES ('%s', '%s', '%s', '%s')", nome, username, email, password);
-        return db.queryUpdate(query) > 0;
+        String sql = "INSERT INTO usuarios (nome, username, email, password) VALUES (?, ?, ?, ?)";
+        return db.executarUpdate(sql, nome, username, email, password) > 0;
     }
 
     public boolean atualizarUsuario(Banco db) {
-        String query = String.format("UPDATE usuarios SET nome = '%s', username = '%s', email = '%s', password = '%s' WHERE id = %d", nome, username, email, password, id);
-        return db.queryUpdate(query) > 0;
+        String sql = "UPDATE usuarios SET nome = ?, username = ?, email = ?, password = ? WHERE id = ?";
+        return db.executarUpdate(sql, nome, username, email, password, id) > 0;
     }
 
     public static void listarUsuarios(Banco db) throws SQLException {
@@ -44,7 +44,7 @@ public class Usuario {
     }
 
     public static Usuario buscarPorId(Banco db, int id) throws SQLException {
-        ResultSet rs = db.querySearch(String.format("SELECT * FROM usuarios WHERE id = %d", id));
+        ResultSet rs = db.querySearch("SELECT * FROM usuarios WHERE id = ?", id);
         if (rs != null && rs.next()) {
             return new Usuario(rs.getInt("id"), rs.getString("nome"), rs.getString("username"), rs.getString("email"), rs.getString("password"));
         }
@@ -52,8 +52,7 @@ public class Usuario {
     }
 
     public static boolean removerUsuario(Banco db, int id) {
-        String query = String.format("DELETE FROM usuarios WHERE id = %d", id);
-        return db.queryUpdate(query) > 0;
+        return db.executarUpdate("DELETE FROM usuarios WHERE id = ?", id) > 0;
     }
 
     public void consultarDados() {

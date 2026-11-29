@@ -6,19 +6,17 @@ import models.PessoaJuridica;
 
 public class CadastroCliente {
 
-    public static void main(String[] args) {
+    public static void executar(Banco db) {
         String nome = Validacoes.lerNome();
         String endereco = Validacoes.lerEndereco();
         String telefone = Validacoes.lerTelefone();
         String email = Validacoes.lerEmail();
         String tipoCliente = Validacoes.lerTipoCliente();
-        String cpf = "000000000";
+        String cpf = null;
         String cnpj = "00000000000000";
         String tipoOrgao = "Nenhum";
 
-        Banco db = new Banco();
-
-        if(tipoCliente == "Pessoa fisica") {
+        if (tipoCliente.equals("Pessoa fisica")) {
             
             cpf = Validacoes.lerCpf();
 
@@ -37,7 +35,7 @@ public class CadastroCliente {
             cnpj = Validacoes.lerCnpj();
             tipoOrgao = Validacoes.lerOrgao();
             if (new PessoaJuridica(nome, endereco, telefone, email, cpf, tipoCliente, cnpj, tipoOrgao).cadastrarClienteJu(db)) {
-                System.out.println("Usuário cadastrado com sucesso!");
+                System.out.println("Cliente cadastrado com sucesso!");
             } else {
                 System.err.println("Erro ao cadastrar cliente.");
             }

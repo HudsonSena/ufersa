@@ -2,14 +2,14 @@ package database;
 
 public class CriarBanco {
     public static void criar(Banco db) {
-        db.queryUpdate("CREATE TABLE IF NOT EXISTS usuarios ("
+        db.executarUpdate("CREATE TABLE IF NOT EXISTS usuarios ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "nome TEXT NOT NULL, "
                 + "username TEXT NOT NULL, "
                 + "email TEXT NOT NULL, "
                 + "password TEXT NOT NULL)");
 
-        db.queryUpdate("CREATE TABLE IF NOT EXISTS clientes ("
+        db.executarUpdate("CREATE TABLE IF NOT EXISTS clientes ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "nome TEXT NOT NULL, "
                 + "endereco TEXT, "
@@ -20,7 +20,7 @@ public class CriarBanco {
                 + "cnpj TEXT, "
                 + "tipo_orgao TEXT)");
 
-        db.queryUpdate("CREATE TABLE IF NOT EXISTS veiculos ("
+        db.executarUpdate("CREATE TABLE IF NOT EXISTS veiculos ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "modelo TEXT, "
                 + "marca TEXT, "
@@ -28,7 +28,7 @@ public class CriarBanco {
                 + "ano TEXT, "
                 + "cpf_cliente TEXT)");
 
-        db.queryUpdate("CREATE TABLE IF NOT EXISTS servicos ("
+        db.executarUpdate("CREATE TABLE IF NOT EXISTS servicos ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "titulo TEXT NOT NULL, "
                 + "status TEXT, "

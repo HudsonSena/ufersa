@@ -4,8 +4,7 @@ import database.Banco;
 import models.Usuario;
 
 public class CadastroUsuario {
-    public static void main(String[] args) {        
-        Banco db = new Banco();
+    public static void executar(Banco db) {
         boolean emailDisponivel = false;
         String op = "1";
 

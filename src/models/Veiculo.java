@@ -9,7 +9,6 @@ public class Veiculo {
     private String marca;
     private String placa;
     private String ano;
-    private int id;
     private String cpfCliente;
 
     public Veiculo(String modelo, String marca, String placa, String ano, String cpfCliente) {
@@ -20,14 +19,9 @@ public class Veiculo {
         this.cpfCliente = cpfCliente;
     }
 
-    public Veiculo(int id, String modelo, String marca, String placa, String ano, String cpfCliente) {
-        this(modelo, marca, placa, ano, cpfCliente);
-        this.id = id;
-    }
-
     public boolean cadastrarVeiculo(Banco db) {
-        String query = String.format("INSERT INTO veiculos (modelo, marca, placa, ano, cpf_cliente) VALUES ('%s', '%s', '%s', '%s', '%s')", modelo, marca, placa, ano, cpfCliente);
-        return db.queryUpdate(query) > 0;
+        String sql = "INSERT INTO veiculos (modelo, marca, placa, ano, cpf_cliente) VALUES (?, ?, ?, ?, ?)";
+        return db.executarUpdate(sql, modelo, marca, placa, ano, cpfCliente) > 0;
     }
 
     public static void listarVeiculos(Banco db) throws SQLException {
@@ -49,6 +43,5 @@ public class Veiculo {
     }
 
     public void consultarOrdens() {
-        // Método para consultar ordens de serviço relacionadas ao veículo (a ser implementado)
     }
 }

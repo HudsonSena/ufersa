@@ -1,6 +1,9 @@
 package controllers;
 
+import java.time.Year;
 import java.util.Scanner;
+import models.Pessoa;
+import models.PessoaJuridica;
 
 public class Validacoes {
     static Scanner entrada = new Scanner(System.in);
@@ -10,7 +13,23 @@ public class Validacoes {
     }
 
     public static boolean tituloValido(String titulo) {
-        return titulo.matches("[\\p{L} ]{3,}");
+        return titulo.matches("[\\p{L}\\d .,/-]{3,}");
+    }
+
+    public static boolean enderecoValido(String endereco) {
+        return endereco.matches("[\\p{L}\\d .,/º°ª-]{5,}");
+    }
+
+    public static boolean usernameValido(String username) {
+        return username.matches("[A-Za-z0-9_.]{3,20}");
+    }
+
+    public static boolean placaValida(String placa) {
+        return placa.matches("[A-Za-z]{3}-?\\d[A-Za-z0-9]\\d{2}");
+    }
+
+    public static boolean textoValido(String texto) {
+        return texto.matches("[\\p{L}\\d .-]{2,}");
     }
 
     public static boolean emailValido(String email) {
@@ -22,11 +41,11 @@ public class Validacoes {
     }
 
     public static boolean cpfValido(String cpf) {
-        return cpf.matches("\\d{3}\\.?\\d{3}\\.?\\d{3}-?\\d{2}");      
+        return cpf.matches("[\\d.-]+") && Pessoa.cpfValido(cpf.replaceAll("\\D", ""));
     }
 
     public static boolean cnpjValido(String cnpj) {
-        return cnpj.matches("\\d{2}\\.?\\d{3}\\.?\\d{3}/?\\d{4}-?\\d{2}");
+        return cnpj.matches("[\\d./-]+") && PessoaJuridica.cnpjValido(cnpj.replaceAll("\\D", ""));
     }
 
     public static boolean numeroValido(String numero) {
@@ -48,9 +67,9 @@ public class Validacoes {
     public static int lerNumero() {
         String numero = entrada.nextLine().trim();
 
-        while (!numero.matches("\\d+")) {
+        while (!numero.matches("\\d{1,9}")) {
             System.err.println("Número inválido! Digite apenas números inteiros.");
-            System.out.print("Digite uma opção: ");
+            System.out.print("Digite novamente: ");
             numero = entrada.nextLine().trim();
         }
 
@@ -66,20 +85,20 @@ public class Validacoes {
             System.out.print("Valor: ");
             valorEntrada = entrada.nextLine().trim();
         }
-        try {
-            // 1. Remove o "R$", espaços e os pontos de milhar (ex: "1.500,00" vira "1500,00")
-            String valorLimpo = valorEntrada.replace("R$", "").replace(" ", "").replace(".", "");
-            
-            // 2. Substitui a vírgula por ponto para o Java aceitar converter para Double (vira "1500.00")
-            valorLimpo = valorLimpo.replace(",", ".");
 
-            // 3. Converte para Double para você salvar no banco e fazer cálculos
-            return Double.parseDouble(valorLimpo);
-            
-        } catch (NumberFormatException e) {
-            System.err.println("Erro ao converter o valor. Tente novamente.");
-            return lerValor(); // Recursão simples caso ocorra algum imprevisto na conversão
+        String valorLimpo = valorEntrada.replace("R$", "").replace(" ", "").replace(".", "").replace(",", ".");
+        return Double.parseDouble(valorLimpo);
+    }
+
+    public static boolean lerSimNao(String pergunta) {
+        System.out.print(pergunta + " (1 - Sim | 2 - Não): ");
+        int opcao = lerNumero();
+        while (opcao != 1 && opcao != 2) {
+            System.err.println("Opção inválida. Digite 1 ou 2.");
+            System.out.print(pergunta + " (1 - Sim | 2 - Não): ");
+            opcao = lerNumero();
         }
+        return opcao == 1;
     }
 
     public static String lerNome() {
@@ -96,8 +115,8 @@ public class Validacoes {
     public static String lerTitulo() {
         System.out.print("Título: ");
         String titulo = entrada.nextLine().trim();
-        while (!nomeValido(titulo)) {
-            System.err.println("Título invalido. Use apenas letras (minimo 3).");
+        while (!tituloValido(titulo)) {
+            System.err.println("Título invalido. Use letras ou números (minimo 3 caracteres).");
             System.out.print("Título: ");
             titulo = entrada.nextLine().trim();
         }
@@ -107,8 +126,8 @@ public class Validacoes {
     public static String lerUsername() {
         System.out.print("Username: ");
         String username = entrada.nextLine().trim();
-        while (!nomeValido(username)) {
-            System.err.println("Username invalido. Use no mínimo 3 caracteres.");
+        while (!usernameValido(username)) {
+            System.err.println("Username invalido. Use de 3 a 20 letras, números, ponto ou sublinhado.");
             System.out.print("Username: ");
             username = entrada.nextLine().trim();
         }
@@ -128,13 +147,13 @@ public class Validacoes {
 
     public static String lerEndereco() {
         System.out.print("Endereco: ");
-        String nome = entrada.nextLine().trim();
-        while (!nomeValido(nome)) {
-            System.err.println("Endereco invalido. Use apenas letras.");
+        String endereco = entrada.nextLine().trim();
+        while (!enderecoValido(endereco)) {
+            System.err.println("Endereco invalido. Informe rua, número e bairro (minimo 5 caracteres).");
             System.out.print("Endereco: ");
-            nome = entrada.nextLine().trim();
+            endereco = entrada.nextLine().trim();
         }
-        return nome;
+        return endereco;
     }
 
     public static String lerEmail() {
@@ -163,22 +182,22 @@ public class Validacoes {
         System.out.print("CPF (Digite apenas números): ");
         String cpf = entrada.nextLine().trim();
         while (!cpfValido(cpf)) {
-            System.err.println("CPF invalido. Exemplo: 12345678910");
+            System.err.println("CPF invalido. Confira os números digitados.");
             System.out.print("CPF (Digite apenas números): ");
             cpf = entrada.nextLine().trim();
         }
-        return cpf;
+        return cpf.replaceAll("\\D", "");
     }
 
     public static String lerCnpj() {
         System.out.print("CNPJ (Digite apenas números): ");
         String cnpj = entrada.nextLine().trim();
         while (!cnpjValido(cnpj)) {
-            System.err.println("CNPJ invalido. Exemplo: 12345678912345");
+            System.err.println("CNPJ invalido. Confira os números digitados.");
             System.out.print("CNPJ (Digite apenas números): ");
             cnpj = entrada.nextLine().trim();
         }
-        return cnpj;
+        return cnpj.replaceAll("\\D", "");
     }
 
     public static String lerOrgao() {
@@ -193,26 +212,47 @@ public class Validacoes {
     }
 
     public static String lerTipoCliente() {
-        String tipoCliente = "";
-        int tipo = -1;
-
+        System.out.print("Digite o tipo de cliente, 1 (Pessoa física) ou 2 (Pessoa jurídica): ");
+        int tipo = lerNumero();
         while (tipo != 1 && tipo != 2) {
+            System.err.println("Tipo de cliente inválido. Digite 1 para Física ou 2 para Jurídica.");
             System.out.print("Digite o tipo de cliente, 1 (Pessoa física) ou 2 (Pessoa jurídica): ");
-            tipo = entrada.nextInt();
-            switch (tipo) {
-            case 1:
-                tipoCliente = "Pessoa fisica";                
-                break;
-            case 2:
-                tipoCliente = "Pessoa juridica";
-                break;
-
-            default:
-                System.out.println("Tipo de cliente inválido. Por favor, digite 1 para Física ou 2 para Jurídica.");
-                throw new AssertionError();
-            }
+            tipo = lerNumero();
         }
-        entrada.nextLine();
-        return tipoCliente;
+        return tipo == 1 ? "Pessoa fisica" : "Pessoa juridica";
+    }
+
+    public static String lerTexto(String rotulo) {
+        System.out.print(rotulo + ": ");
+        String texto = entrada.nextLine().trim();
+        while (!textoValido(texto)) {
+            System.err.println(rotulo + " inválido. Use letras ou números (minimo 2 caracteres).");
+            System.out.print(rotulo + ": ");
+            texto = entrada.nextLine().trim();
+        }
+        return texto;
+    }
+
+    public static String lerPlaca() {
+        System.out.print("Placa (Ex: ABC-1234 ou ABC1D23): ");
+        String placa = entrada.nextLine().trim();
+        while (!placaValida(placa)) {
+            System.err.println("Placa inválida. Exemplos: ABC-1234 ou ABC1D23");
+            System.out.print("Placa: ");
+            placa = entrada.nextLine().trim();
+        }
+        return placa.replace("-", "").toUpperCase();
+    }
+
+    public static String lerAno() {
+        int anoMaximo = Year.now().getValue() + 1;
+        System.out.print("Ano: ");
+        String ano = entrada.nextLine().trim();
+        while (!ano.matches("\\d{4}") || Integer.parseInt(ano) < 1900 || Integer.parseInt(ano) > anoMaximo) {
+            System.err.println("Ano inválido. Informe um ano entre 1900 e " + anoMaximo + ".");
+            System.out.print("Ano: ");
+            ano = entrada.nextLine().trim();
+        }
+        return ano;
     }
 }

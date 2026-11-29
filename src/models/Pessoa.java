@@ -71,8 +71,24 @@ public class Pessoa {
         System.out.println("CPF: " + cpf);
     }
 
-    public void validarCPF() {
-        //Método para validar o CPF (a ser implementado)
-        System.out.println("CPF: " + cpf);
+    public boolean validarCPF() {
+        return cpfValido(cpf);
+    }
+
+    public static boolean cpfValido(String cpf) {
+        if (cpf == null || !cpf.matches("\\d{11}") || cpf.chars().distinct().count() == 1) {
+            return false;
+        }
+        return calcularDigito(cpf, 9) == cpf.charAt(9) - '0'
+                && calcularDigito(cpf, 10) == cpf.charAt(10) - '0';
+    }
+
+    private static int calcularDigito(String cpf, int quantidade) {
+        int soma = 0;
+        for (int i = 0; i < quantidade; i++) {
+            soma += (cpf.charAt(i) - '0') * (quantidade + 1 - i);
+        }
+        int resto = (soma * 10) % 11;
+        return resto == 10 ? 0 : resto;
     }
 }

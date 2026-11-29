@@ -4,9 +4,7 @@ import database.Banco;
 
 public class PessoaJuridica extends Cliente {
     private String cnpj;
-    private String razaoSocial;
     private String tipoOrgao;
-    private int id;
 
     public PessoaJuridica(String nome, String endereco, String telefone, String email, String cpf, String tipoCliente, String cnpj, String tipoOrgao) {
         super(nome, endereco, telefone, email, cpf, tipoCliente);
@@ -14,34 +12,39 @@ public class PessoaJuridica extends Cliente {
         this.tipoOrgao = tipoOrgao;
     }
 
-    public PessoaJuridica(int id, String nome, String endereco, String telefone, String email, String cpf, String tipoCliente, String cnpj, String tipoOrgao) {
-        this(nome, endereco, telefone, email, cpf, tipoCliente, cnpj, tipoCliente);
-        this.id = id;
-    }
-
     public boolean cadastrarClienteJu(Banco db) {
-        String query = String.format("INSERT INTO clientes (nome, endereco, telefone, email, cpf, tipo_cliente, cnpj, tipo_orgao) VALUES ('%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s')", getNome(), getEndereco(), getTelefone(), getEmail(), getCpf(), getTipoCliente(), cnpj, tipoOrgao);
-        return db.queryUpdate(query) > 0;
+        String sql = "INSERT INTO clientes (nome, endereco, telefone, email, cpf, tipo_cliente, cnpj, tipo_orgao) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        return db.executarUpdate(sql, getNome(), getEndereco(), getTelefone(), getEmail(), getCpf(), getTipoCliente(), cnpj, tipoOrgao) > 0;
     }
 
-    public void atualizarEmpresa(String cnpj, String razaoSocial, String tipoOrgao) {
-        this.cnpj = cnpj;
-        this.razaoSocial = razaoSocial;
-        this.tipoOrgao = tipoOrgao;
+    public boolean validarCNPJ() {
+        return cnpjValido(cnpj);
     }
 
-    public void validarCNPJ() {
-        System.out.println("CNPJ: " + cnpj);
+    public static boolean cnpjValido(String cnpj) {
+        if (cnpj == null || !cnpj.matches("\\d{14}") || cnpj.chars().distinct().count() == 1) {
+            return false;
+        }
+        return calcularDigito(cnpj, 12) == cnpj.charAt(12) - '0'
+                && calcularDigito(cnpj, 13) == cnpj.charAt(13) - '0';
+    }
+
+    private static int calcularDigito(String cnpj, int quantidade) {
+        int soma = 0;
+        int peso = quantidade - 7;
+        for (int i = 0; i < quantidade; i++) {
+            soma += (cnpj.charAt(i) - '0') * peso;
+            peso--;
+            if (peso < 2) {
+                peso = 9;
+            }
+        }
+        int resto = soma % 11;
+        return resto < 2 ? 0 : 11 - resto;
     }
     
     public void consultarDadosEmpresa() {
         System.out.println("CNPJ: " + cnpj);
-        System.out.println("Razão Social: " + razaoSocial);
         System.out.println("Tipo de Órgão: " + tipoOrgao);
-    }
-
-    @Override 
-    public String getTipoCliente() {
-        return super.getTipoCliente();
     }
 }

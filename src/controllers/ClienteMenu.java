@@ -1,13 +1,10 @@
 package controllers;
 import database.Banco;
 import java.sql.SQLException;
-import java.util.Scanner;
 import models.Cliente;
 
 public class ClienteMenu {
-    static Scanner entrada = new Scanner(System.in);
-    public static void main(String[] args) {
-        Banco db = new Banco();        
+    public static void executar(Banco db) {        
         System.out.println("=== Clientes ===");
         int op = -1;
         
@@ -26,12 +23,12 @@ public class ClienteMenu {
                     System.out.println("=========================");
                 } else if (op == 2) {
                     System.out.println("=== Cadastrar cliente ===");
-                    CadastroCliente.main(null);
+                    CadastroCliente.executar(db);
                     System.out.println("=========================");
                 } else if (op == 3) {
                     System.out.println("=== Atualizar cliente ===");
                     System.out.print("ID do cliente: ");
-                    int id = Integer.parseInt(entrada.nextLine());
+                    int id = Validacoes.lerNumero();
                     Cliente cliente = Cliente.buscarPorId(db, id);
                     if (cliente == null) {
                         System.out.println("Cliente nao encontrado.");
@@ -51,7 +48,7 @@ public class ClienteMenu {
                 } else if (op == 4) {
                     System.out.println("=== Excluir cliente ===");
                     System.out.print("ID do cliente: ");
-                    int id = Integer.parseInt(entrada.nextLine());
+                    int id = Validacoes.lerNumero();
                     if (Cliente.removerCliente(db, id)) {
                         System.out.println("Cliente removido.");
                     } else {
@@ -64,8 +61,6 @@ public class ClienteMenu {
                 } else {
                     System.out.println("Opcao invalida.");
                 }
-            } catch (NumberFormatException e) {
-                System.err.println("Digite um número válido");
             } catch (SQLException e) {
                 System.out.println("Erro no banco: " + e.getMessage());
             }

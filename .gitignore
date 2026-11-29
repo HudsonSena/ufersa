@@ -1,0 +1,6 @@
+out/
+bin/
+*.class
+sistema.db
+sistema.db-shm
+sistema.db-wal

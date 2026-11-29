@@ -6,7 +6,6 @@ import java.sql.SQLException;
 
 public class Cliente extends Pessoa {
     private String tipoCliente;
-    private int servicosConsumidos;
     private int id;
 
     public Cliente(String nome, String endereco, String telefone, String email, String cpf, String tipoCliente) {
@@ -20,17 +19,17 @@ public class Cliente extends Pessoa {
     }
 
     public boolean cadastrarCliente(Banco db) {
-        String query = String.format("INSERT INTO clientes (nome, endereco, telefone, email, cpf, tipo_cliente) VALUES ('%s', '%s', '%s', '%s', '%s', '%s')", getNome(), getEndereco(), getTelefone(), getEmail(), getCpf(), tipoCliente);
-        return db.queryUpdate(query) > 0;
+        String sql = "INSERT INTO clientes (nome, endereco, telefone, email, cpf, tipo_cliente) VALUES (?, ?, ?, ?, ?, ?)";
+        return db.executarUpdate(sql, getNome(), getEndereco(), getTelefone(), getEmail(), getCpf(), tipoCliente) > 0;
     }
     
     public boolean atualizarCliente(Banco db) {
-        String query = String.format("UPDATE clientes SET nome = '%s', endereco = '%s', telefone = '%s', email = '%s', cpf = '%s', tipo_cliente = '%s' WHERE id = %d", getNome(), getEndereco(), getTelefone(), getEmail(), getCpf(), tipoCliente, id);
-        return db.queryUpdate(query) > 0;
+        String sql = "UPDATE clientes SET nome = ?, endereco = ?, telefone = ?, email = ?, cpf = ?, tipo_cliente = ? WHERE id = ?";
+        return db.executarUpdate(sql, getNome(), getEndereco(), getTelefone(), getEmail(), getCpf(), tipoCliente, id) > 0;
     }
 
     public static Cliente buscarPorId(Banco db, int id) throws SQLException {
-        ResultSet rs = db.querySearch(String.format("SELECT * FROM clientes WHERE id = %d", id));
+        ResultSet rs = db.querySearch("SELECT * FROM clientes WHERE id = ?", id);
         if (rs != null && rs.next()) {
             return new Cliente(rs.getInt("id"), rs.getString("nome"), rs.getString("endereco"), rs.getString("telefone"), rs.getString("email"), rs.getString("cpf"), rs.getString("tipo_cliente"));
         }
@@ -38,8 +37,7 @@ public class Cliente extends Pessoa {
     }
 
     public static boolean removerCliente(Banco db, int id) {
-        String query = String.format("DELETE FROM clientes WHERE id = %d", id);
-        return db.queryUpdate(query) > 0;
+        return db.executarUpdate("DELETE FROM clientes WHERE id = ?", id) > 0;
     }
 
     public static void listarClientes(Banco db) throws SQLException {
@@ -51,7 +49,7 @@ public class Cliente extends Pessoa {
             System.out.println(rs.getInt("id") + " | " 
             + rs.getString("nome") + " | " 
             + rs.getString("endereco") + " | " 
-            + rs.getDouble("telefone") + " | " 
+            + rs.getString("telefone") + " | " 
             + rs.getString("email") + " | " 
             + rs.getString("cpf") + " | " 
             + rs.getString("tipo_cliente"));
@@ -62,39 +60,9 @@ public class Cliente extends Pessoa {
         return tipoCliente;
     }
 
-    public void setTipoCliente() {
-        this.tipoCliente = tipoCliente;
-    }
-
     @Override
     public void consultarDados() {
         super.consultarDados();
         System.out.println("Tipo Cliente: "+ tipoCliente);
     }
-
-    @Override
-    public String getNome() {
-        return super.getNome();
-    }
-
-    @Override
-    public String getEndereco() {
-        return super.getEndereco();
-    }
-
-    @Override
-    public String getTelefone() {
-        return super.getTelefone();
-    }
-
-    @Override
-    public String getEmail() {
-        return super.getEmail();
-    }
-
-    @Override
-    public String getCpf() {
-        return super.getCpf();
-    }
-
 }

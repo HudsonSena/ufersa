@@ -3,9 +3,7 @@ import database.Banco;
 
 public class Login {
 
-    public static void main(String[] args) {
-        Banco db = new Banco();
-
+    public static void executar(Banco db) {
         boolean loginValido = false;
         String op = "1";
 
@@ -14,13 +12,11 @@ public class Login {
             String username = Validacoes.lerUsername();
             String password = Validacoes.lerPassword();
 
-                // Executa a consulta no banco (supondo que seu objeto db possua um método queryRs ou similar que retorna ResultSet)
                 loginValido = db.validarLogin(username, password);
 
-                // Se houver próximo registro, significa que o usuário e a senha batem
                 if (loginValido) {
                     System.out.println("Login realizado com sucesso!");
-                    MenuOpcoes.main(null);
+                    MenuOpcoes.executar(db);
                 } else {
                     System.err.println("Username ou senha incorretos!");
                 
@@ -28,6 +24,5 @@ public class Login {
                     op = Validacoes.lerOpcaoTexto();
                 }
         }
-        db.desconectar();
     }
 }
